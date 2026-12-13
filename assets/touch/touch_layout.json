@@ -1,0 +1,6 @@
+{
+ "dpad":   {"img":"dpad_base.png","anchor":"bottom-left","x":0.04,"y":0.96,"scale":0.9},
+ "jump":   {"img":"button_round.png","anchor":"bottom-right","x":0.96,"y":0.94,"scale":0.8},
+ "pause":  {"img":"icon_pause.png","anchor":"top-right","x":0.97,"y":0.04,"scale":0.7},
+ "start":  {"img":"icon_sonic.png","anchor":"top-left","x":0.03,"y":0.04,"scale":0.7}
+}

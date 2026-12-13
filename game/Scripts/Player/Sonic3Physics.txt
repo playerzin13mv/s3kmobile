@@ -1,0 +1,9 @@
+// Física do Sonic 3 (esqueleto) - valores em subpixels (RSDK)
+// Ajustar depois em cima do Player do Sonic 2 do Data.rsdk
+#define S3K_ACC   0x0C
+#define S3K_DEC   0x80
+#define S3K_FRC   0x0C
+#define S3K_TOPSPEED 0x600
+#define S3K_JUMP  0x680
+#define S3K_GRAV  0x38
+// TODO: Drop Dash, escudos elementais, Knuckles/Tails
