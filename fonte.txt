@@ -1,0 +1,273 @@
+===== RetroEngine::Init (RSDKv4/RetroEngine.cpp, linha 277) =====
+277: void RetroEngine::Init()
+278: {
+279:     CalculateTrigAngles();
+280:     GenerateBlendLookupTable();
+281: 
+282:     CloseRSDKContainers(); // Clears files
+283: 
+284:     Engine.usingDataFile = false;
+285:     Engine.usingBytecode = false;
+286: 
+287: #if !RETRO_USE_ORIGINAL_CODE
+288:     InitUserdata();
+289: #if RETRO_USE_MOD_LOADER
+290:     InitMods();
+291: #endif
+292: #if RETRO_USE_NETWORKING
+293:     InitNetwork();
+294: #endif
+295: 
+296:     char dest[0x200];
+297: #if RETRO_PLATFORM == RETRO_UWP
+298:     static char resourcePath[256] = { 0 };
+299: 
+300:     if (strlen(resourcePath) == 0) {
+301:         auto folder = winrt::Windows::Storage::ApplicationData::Current().LocalFolder();
+302:         auto path   = to_string(folder.Path());
+303: 
+304:         std::copy(path.begin(), path.end(), resourcePath);
+305:     }
+306: 
+307:     strcpy(dest, resourcePath);
+308:     strcat(dest, "\\");
+309:     strcat(dest, Engine.dataFile);
+310: #elif RETRO_PLATFORM == RETRO_ANDROID
+311:     StrCopy(dest, gamePath);
+312:     StrAdd(dest, Engine.dataFile[0]);
+313:     disableFocusPause = 0; // focus pause is ALWAYS enabled.
+314: #else
+315: 
+316:     StrCopy(dest, BASE_PATH);
+317:     StrAdd(dest, Engine.dataFile[0]);
+318: #endif
+319:     CheckRSDKFile(dest);
+320: #else
+321:     CheckRSDKFile("Data.rsdk");
+322: #endif
+323: 
+324: #if !RETRO_USE_ORIGINAL_CODE
+325:     for (int i = 1; i < RETRO_PACK_COUNT; ++i) {
+326:         if (!StrComp(Engine.dataFile[i], "")) {
+327:             StrCopy(dest, BASE_PATH);
+328:             StrAdd(dest, Engine.dataFile[i]);
+329:             CheckRSDKFile(dest);
+330:         }
+331:     }
+332: #endif
+333: 
+334:     gameMode = ENGINE_MAINGAME;
+335:     running  = false;
+336: #if !RETRO_USE_ORIGINAL_CODE
+337:     bool skipStart = skipStartMenu;
+338: #endif
+339:     SaveGame *saveGame = (SaveGame *)saveRAM;
+340: 
+341:     if (LoadGameConfig("Data/Game/GameConfig.bin")) {
+342:         if (InitRenderDevice()) {
+343:             if (InitAudioPlayback()) {
+344:                 InitFirstStage();
+345:                 ClearScriptData();
+346:                 initialised = true;
+347:                 running     = true;
+348: 
+349: #if !RETRO_USE_ORIGINAL_CODE
+350:                 if ((startList_Game != 0xFF && startList_Game) || (startStage_Game != 0xFF && startStage_Game) || startPlayer != 0xFF) {
+351:                     skipStart = true;
+352:                     InitStartingStage(startList_Game == 0xFF ? STAGELIST_PRESENTATION : startList_Game, startStage_Game == 0xFF ? 0 : startStage_Game,
+353:                                       startPlayer == 0xFF ? 0 : startPlayer);
+354:                 }
+355:                 else if (startSave != 0xFF && startSave <= 4) {
+356:                     if (startSave == 0) {
+357:                         SetGlobalVariableByName("options.saveSlot", 0);
+358:                         SetGlobalVariableByName("options.gameMode", 0);
+359: 
+360:                         SetGlobalVariableByName("options.stageSelectFlag", 0);
+361:                         SetGlobalVariableByName("player.lives", 3);
+362:                         SetGlobalVariableByName("player.score", 0);
+363:                         SetGlobalVariableByName("player.scoreBonus", 50000);
+364:                         SetGlobalVariableByName("specialStage.emeralds", 0);
+365:                         SetGlobalVariableByName("specialStage.listPos", 0);
+366:                         SetGlobalVariableByName("stage.player2Enabled", 0);
+367:                         SetGlobalVariableByName("lampPostID", 0); // For S1
+368:                         SetGlobalVariableByName("starPostID", 0); // For S2
+369:                         SetGlobalVariableByName("options.vsMode", 0);
+370: 
+371:                         SetGlobalVariableByName("specialStage.nextZone", 0);
+372:                         InitStartingStage(STAGELIST_REGULAR, 0, 0);
+373:                     }
+374:                     else {
+375:                         SetGlobalVariableByName("options.saveSlot", startSave);
+376:                         SetGlobalVariableByName("options.gameMode", 1);
+377:                         int slot = (startSave - 1) << 3;
+378: 
+379:                         SetGlobalVariableByName("options.stageSelectFlag", false);
+380:                         SetGlobalVariableByName("player.lives", saveGame->files[slot].lives);
+381:                         SetGlobalVariableByName("player.score", saveGame->files[slot].score);
+382:                         SetGlobalVariableByName("player.scoreBonus", saveGame->files[slot].scoreBonus);
+383:                         SetGlobalVariableByName("specialStage.emeralds", saveGame->files[slot].emeralds);
+384:                         SetGlobalVariableByName("specialStage.listPos", saveGame->files[slot].specialStageID);
+385:                         SetGlobalVariableByName("stage.player2Enabled", saveGame->files[slot].characterID == 3);
+386:                         SetGlobalVariableByName("lampPostID", 0); // For S1
+===== InitUserdata (RSDKv4/Userdata.cpp, linha 188) =====
+188: void InitUserdata()
+189: {
+190:     // userdata files are loaded from this directory
+191:     sprintf(gamePath, "%s", BASE_PATH);
+192: #if RETRO_USE_MOD_LOADER
+193:     sprintf(modsPath, "%s", BASE_PATH);
+194: #endif
+195: 
+196: #if RETRO_PLATFORM == RETRO_OSX
+197:     sprintf(gamePath, "%s/RSDKv4", getResourcesPath());
+198:     sprintf(modsPath, "%s/RSDKv4/", getResourcesPath());
+199: 
+200:     mkdir(gamePath, 0777);
+201: #elif RETRO_PLATFORM == RETRO_ANDROID
+202:     {
+203:         char buffer[0x200];
+204: 
+205:         JNIEnv *env      = (JNIEnv *)SDL_AndroidGetJNIEnv();
+206:         jobject activity = (jobject)SDL_AndroidGetActivity();
+207:         jclass cls(env->GetObjectClass(activity));
+208:         jmethodID method = env->GetMethodID(cls, "getBasePath", "()Ljava/lang/String;");
+209:         auto ret         = env->CallObjectMethod(activity, method);
+210: 
+211:         strcpy(buffer, env->GetStringUTFChars((jstring)ret, NULL));
+212: 
+213:         sprintf(gamePath, "%s", buffer);
+214: #if RETRO_USE_MOD_LOADER
+215:         sprintf(modsPath, "%s", buffer);
+216: #endif
+217: 
+218:         env->DeleteLocalRef(activity);
+219:         env->DeleteLocalRef(cls);
+220:     }
+221: #endif
+222: 
+223:     char buffer[0x100];
+224: #if RETRO_PLATFORM == RETRO_UWP
+225:     if (!usingCWD)
+226:         sprintf(buffer, "%s/settings.ini", getResourcesPath());
+227:     else
+228:         sprintf(buffer, "%ssettings.ini", gamePath);
+229: #elif RETRO_PLATFORM == RETRO_OSX || RETRO_PLATFORM == RETRO_ANDROID
+230:     sprintf(buffer, "%s/settings.ini", gamePath);
+231: #else
+232:     sprintf(buffer, BASE_PATH "settings.ini");
+233: #endif
+234:     FileIO *file = fOpen(buffer, "rb");
+235:     if (!file) {
+236:         IniParser ini;
+237: 
+238:         ini.SetBool("Dev", "DevMenu", Engine.devMenu = false);
+239:         ini.SetBool("Dev", "EngineDebugMode", engineDebugMode = false);
+240:         ini.SetBool("Dev", "TxtScripts", forceUseScripts = false);
+241:         forceUseScripts_Config = forceUseScripts;
+242:         ini.SetInteger("Dev", "StartingCategory", Engine.startList = 255);
+243:         ini.SetInteger("Dev", "StartingScene", Engine.startStage = 255);
+244:         ini.SetInteger("Dev", "StartingPlayer", Engine.startPlayer = 255);
+245:         ini.SetInteger("Dev", "StartingSaveFile", Engine.startSave = 255);
+246:         ini.SetInteger("Dev", "FastForwardSpeed", Engine.fastForwardSpeed = 8);
+247:         Engine.startList_Game  = Engine.startList;
+248:         Engine.startStage_Game = Engine.startStage;
+249: 
+250:         ini.SetBool("Dev", "UseHQModes", Engine.useHQModes = true);
+251:         ini.SetString("Dev", "DataFile", (char *)"Data.rsdk");
+252:         StrCopy(Engine.dataFile[0], "Data.rsdk");
+253:         if (!StrComp(Engine.dataFile[1], "")) {
+254:             ini.SetString("Dev", "DataFile2", (char *)"Data2.rsdk");
+255:             StrCopy(Engine.dataFile[1], "Data2.rsdk");
+256:         }
+257:         if (!StrComp(Engine.dataFile[2], "")) {
+258:             ini.SetString("Dev", "DataFile3", (char *)"Data3.rsdk");
+259:             StrCopy(Engine.dataFile[2], "Data3.rsdk");
+260:         }
+261:         if (!StrComp(Engine.dataFile[3], "")) {
+262:             ini.SetString("Dev", "DataFile4", (char *)"Data4.rsdk");
+263:             StrCopy(Engine.dataFile[3], "Data4.rsdk");
+264:         }
+265: 
+266:         ini.SetInteger("Game", "Language", Engine.language = RETRO_EN);
+267:         ini.SetInteger("Game", "GameType", Engine.gameTypeID = 0);
+268:         ini.SetBool("Game", "SkipStartMenu", skipStartMenu = false);
+269:         skipStartMenu_Config = skipStartMenu;
+270:         ini.SetInteger("Game", "DisableFocusPause", disableFocusPause = 0);
+271:         disableFocusPause_Config = disableFocusPause;
+272: 
+273: #if RETRO_USE_NETWORKING
+274:         ini.SetString("Network", "Host", (char *)"127.0.0.1");
+275:         StrCopy(networkHost, "127.0.0.1");
+276:         ini.SetInteger("Network", "Port", networkPort = 50);
+277: #endif
+278: 
+279:         ini.SetBool("Window", "FullScreen", Engine.startFullScreen = DEFAULT_FULLSCREEN);
+280:         ini.SetBool("Window", "Borderless", Engine.borderless = false);
+281:         ini.SetBool("Window", "VSync", Engine.vsync = false);
+282:         ini.SetInteger("Window", "ScalingMode", Engine.scalingMode = 0);
+283:         ini.SetInteger("Window", "WindowScale", Engine.windowScale = 2);
+284:         ini.SetInteger("Window", "ScreenWidth", SCREEN_XSIZE_CONFIG = DEFAULT_SCREEN_XSIZE);
+285:         SCREEN_XSIZE = SCREEN_XSIZE_CONFIG;
+286:         ini.SetInteger("Window", "RefreshRate", Engine.refreshRate = 60);
+287:         ini.SetInteger("Window", "DimLimit", Engine.dimLimit = 300);
+288:         Engine.dimLimit *= Engine.refreshRate;
+289: 
+290:         ini.SetFloat("Audio", "BGMVolume", bgmVolume / (float)MAX_VOLUME);
+291:         ini.SetFloat("Audio", "SFXVolume", sfxVolume / (float)MAX_VOLUME);
+292: 
+293: #if RETRO_USING_SDL2
+294:         ini.SetInteger("Keyboard 1", "Up", inputDevice[INPUT_UP].keyMappings = SDL_SCANCODE_UP);
+295:         ini.SetInteger("Keyboard 1", "Down", inputDevice[INPUT_DOWN].keyMappings = SDL_SCANCODE_DOWN);
+296:         ini.SetInteger("Keyboard 1", "Left", inputDevice[INPUT_LEFT].keyMappings = SDL_SCANCODE_LEFT);
+297:         ini.SetInteger("Keyboard 1", "Right", inputDevice[INPUT_RIGHT].keyMappings = SDL_SCANCODE_RIGHT);
+===== WriteSettings (RSDKv4/Userdata.cpp, linha 651) =====
+651: void WriteSettings()
+652: {
+653:     IniParser ini;
+654: 
+655:     ini.SetComment("Dev", "DevMenuComment", "Enable this flag to activate dev menu via the ESC key");
+656:     ini.SetBool("Dev", "DevMenu", Engine.devMenu);
+657:     ini.SetComment("Dev", "DebugModeComment",
+658:                    "Enable this flag to activate features used for debugging the engine (may result in slightly slower game speed)");
+659:     ini.SetBool("Dev", "EngineDebugMode", engineDebugMode);
+660:     ini.SetComment("Dev", "ScriptsComment", "Enable this flag to force the engine to load from the scripts folder instead of from bytecode");
+661:     ini.SetBool("Dev", "TxtScripts", forceUseScripts_Config);
+662:     ini.SetComment("Dev", "SCComment", "Sets the starting category ID");
+663:     ini.SetInteger("Dev", "StartingCategory", Engine.startList);
+664:     ini.SetComment("Dev", "SSComment", "Sets the starting scene ID");
+665:     ini.SetInteger("Dev", "StartingScene", Engine.startStage);
+666:     ini.SetComment("Dev", "SPComment", "Sets the starting player ID");
+667:     ini.SetInteger("Dev", "StartingPlayer", Engine.startPlayer);
+668:     ini.SetComment("Dev", "SSaveComment", "Sets the starting save file ID");
+669:     ini.SetInteger("Dev", "StartingSaveFile", Engine.startSave);
+670:     ini.SetComment("Dev", "FFComment", "Determines how fast the game will be when fastforwarding is active");
+671:     ini.SetInteger("Dev", "FastForwardSpeed", Engine.fastForwardSpeed);
+672:     ini.SetComment(
+673:         "Dev", "UseHQComment",
+674:         "Determines if applicable rendering modes (such as 3D floor from special stages) will render in \"High Quality\" mode or standard mode");
+675:     ini.SetBool("Dev", "UseHQModes", Engine.useHQModes);
+===== main (RSDKv4/main.cpp, linha 51) =====
+51: int main(int argc, char *argv[])
+52: {
+53: #if !RETRO_USE_ORIGINAL_CODE
+54:     parseArguments(argc, argv);
+55: #endif
+56: 
+57:     SDL_SetHint(SDL_HINT_WINRT_HANDLE_BACK_BUTTON, "1");
+58:     Engine.Init();
+59:     Engine.Run();
+60: 
+61: #if !RETRO_USE_ORIGINAL_CODE
+62:     if (Engine.consoleEnabled) {
+63: #if RETRO_PLATFORM == RETRO_WIN
+64:         FreeConsole();
+65: #endif
+66:     }
+67: #endif
+68: 
+69:     return 0;
+70: }
+71: 
+72: #if RETRO_PLATFORM == RETRO_UWP
+73: int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) { return SDL_WinRTRunApp(main, NULL); }
+74: #endif

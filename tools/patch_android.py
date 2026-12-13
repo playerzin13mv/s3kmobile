@@ -149,3 +149,33 @@ for fn in sorted(os.listdir(rs)) if os.path.isdir(rs) else []:
                 dump(p, idx, cnt, title)
                 done.add(title)
 rep("trechos do motor despejados:", sorted(done))
+
+# ---------- 6) No Android o motor pega a pasta via Java: getBasePath() ----------
+NEWPATH = "/storage/emulated/0/S3KMobile/"
+rx_m = re.compile(r"(?:public\s+|protected\s+|private\s+)?String\s+getBasePath\s*\(\s*\)\s*\{")
+patched = False
+jroot = os.path.join(ENGINE, "android", "app", "src")
+for dp, dns, fns in os.walk(jroot):
+    for fn in fns:
+        if not fn.endswith(".java"): continue
+        p = os.path.join(dp, fn)
+        t = open(p, encoding="utf-8", errors="ignore").read()
+        m = rx_m.search(t)
+        if not m: continue
+        i = m.end(); depth = 1
+        while i < len(t) and depth:
+            if t[i] == "{": depth += 1
+            elif t[i] == "}": depth -= 1
+            i += 1
+        rep("getBasePath original em", os.path.relpath(p, ENGINE) + ":")
+        for l in t[m.start():i].splitlines(): print("S3KSRC " + l, flush=True)
+        body = ('public String getBasePath() {\n'
+                '        try { new java.io.File("%s").mkdirs(); } catch (Throwable ignored) { }\n'
+                '        return "%s";\n    }') % (NEWPATH.rstrip("/"), NEWPATH)
+        t = t[:m.start()] + body + t[i:]
+        open(p, "w", encoding="utf-8").write(t)
+        rep("getBasePath() agora retorna", NEWPATH)
+        patched = True
+if not patched:
+    rep("ERRO: getBasePath() nao encontrado nos .java")
+    sys.exit(1)
