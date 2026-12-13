@@ -30,7 +30,7 @@ import java.util.LinkedList;
 import java.util.Locale;
 
 public class S3KLauncherActivity extends Activity {
-    static final String VERSION = "v0.3";
+    static final String VERSION = "v0.4";
     static final String NEXT_ACTIVITY = "__NEXT_ACTIVITY__";
     static final String DATA_NAME = "Data.rsdk";
     static final String ROM_NAME = "Sonic_Knuckles_wSonic3.bin";

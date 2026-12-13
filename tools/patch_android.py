@@ -117,3 +117,35 @@ if os.path.exists(hp):
 else:
     rep("ERRO: RetroEngine.hpp nao encontrado em", hp)
     sys.exit(1)
+
+# ---------- 5) Despeja trechos do codigo do motor no log (pra diagnostico) ----------
+def dump(path, start, count, title):
+    try:
+        lines = open(path, encoding="utf-8", errors="ignore").read().splitlines()
+    except Exception:
+        return
+    rel = os.path.relpath(path, ENGINE)
+    print("S3KSRC ===== %s (%s, linha %d) =====" % (title, rel, start + 1), flush=True)
+    for i in range(start, min(start + count, len(lines))):
+        print("S3KSRC %d: %s" % (i + 1, lines[i]), flush=True)
+
+targets = [
+    (re.compile(r"\bint\s+main\s*\(|SDL_main"), 90, "main"),
+    (re.compile(r"RetroEngine::Init\s*\("), 110, "RetroEngine::Init"),
+    (re.compile(r"\bInitUserdata\s*\(\s*\)\s*\{?\s*$"), 110, "InitUserdata"),
+    (re.compile(r"\bWriteSettings\s*\(\s*\)\s*\{?\s*$"), 25, "WriteSettings"),
+]
+rs = os.path.join(ENGINE, "RSDKv4")
+done = set()
+for fn in sorted(os.listdir(rs)) if os.path.isdir(rs) else []:
+    if not fn.endswith((".cpp", ".hpp")): continue
+    p = os.path.join(rs, fn)
+    try: ls = open(p, encoding="utf-8", errors="ignore").read().splitlines()
+    except Exception: continue
+    for idx, line in enumerate(ls):
+        for rx, cnt, title in targets:
+            if title in done: continue
+            if rx.search(line) and not line.strip().startswith("//") and ";" not in line.split("//")[0]:
+                dump(p, idx, cnt, title)
+                done.add(title)
+rep("trechos do motor despejados:", sorted(done))
