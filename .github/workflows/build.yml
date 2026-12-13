@@ -16,7 +16,25 @@ jobs:
           git clone --recursive https://github.com/RSDKModding/RSDKv4-Decompilation engine
           cd engine
           git submodule update --init --recursive
-          ls dependencies/android || true
+      - name: Dependencias Android
+        run: |
+          cd engine
+          echo "=== dependencies/android ==="
+          ls -la dependencies/android || true
+          if [ ! -f dependencies/android/libogg/src/bitwise.c ]; then
+            echo "libogg ausente, clonando"
+            rm -rf dependencies/android/libogg
+            git clone --depth 1 --branch v1.3.5 https://github.com/xiph/ogg dependencies/android/libogg
+          fi
+          if [ ! -f dependencies/android/libvorbis/lib/analysis.c ]; then
+            echo "libvorbis ausente, clonando"
+            rm -rf dependencies/android/libvorbis
+            git clone --depth 1 --branch v1.3.7 https://github.com/xiph/vorbis dependencies/android/libvorbis
+          fi
+          cd dependencies/android/libogg/include/ogg
+          if [ ! -f config_types.h ] && [ -f config_types.h.in ]; then
+            sed -e 's/@INCLUDE_INTTYPES_H@/1/;s/@INCLUDE_STDINT_H@/1/;s/@INCLUDE_SYS_TYPES_H@/1/;s/@SIZE16@/int16_t/;s/@USIZE16@/uint16_t/;s/@SIZE32@/int32_t/;s/@USIZE32@/uint32_t/;s/@SIZE64@/int64_t/;s/@USIZE64@/uint64_t/' config_types.h.in > config_types.h
+          fi
       - name: Compilar APK
         run: |
           cd engine/android

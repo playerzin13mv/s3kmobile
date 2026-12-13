@@ -1,0 +1,200 @@
+build	Compilar APK	2026-12-13T17:33:49.9318617Z  - Toolchain support for Scala
+build	Compilar APK	2026-12-13T17:33:49.9320317Z  - More cache hits when Java source files have platform-specific line endings
+build	Compilar APK	2026-12-13T17:33:49.9320940Z  - More resilient remote HTTP build cache behavior
+build	Compilar APK	2026-12-13T17:33:49.9321216Z 
+build	Compilar APK	2026-12-13T17:33:49.9321492Z For more details see https://docs.gradle.org/7.2/release-notes.html
+build	Compilar APK	2026-12-13T17:33:49.9321790Z 
+build	Compilar APK	2026-12-13T17:33:50.0320785Z Starting a Gradle Daemon (subsequent builds will be faster)
+build	Compilar APK	2026-12-13T17:34:11.8316912Z 
+build	Compilar APK	2026-12-13T17:34:11.8378194Z > Configure project :app
+build	Compilar APK	2026-12-13T17:34:11.8400234Z This version only understands SDK XML versions up to 3 but an SDK XML file of version 4 was encountered. This can happen if you use versions of Android Studio and the command-line tools that were released at different times.
+build	Compilar APK	2026-12-13T17:34:13.5320932Z Checking the license for package NDK (Side by side) 22.1.7171670 in /usr/local/lib/android/sdk/licenses
+build	Compilar APK	2026-12-13T17:34:13.5321507Z License for package NDK (Side by side) 22.1.7171670 accepted.
+build	Compilar APK	2026-12-13T17:34:13.5322093Z Preparing "Install NDK (Side by side) 22.1.7171670 (revision: 22.1.7171670)".
+build	Compilar APK	2026-12-13T17:34:38.6320906Z "Install NDK (Side by side) 22.1.7171670 (revision: 22.1.7171670)" ready.
+build	Compilar APK	2026-12-13T17:34:38.6326910Z Installing NDK (Side by side) 22.1.7171670 in /usr/local/lib/android/sdk/ndk/22.1.7171670
+build	Compilar APK	2026-12-13T17:34:38.6327957Z "Install NDK (Side by side) 22.1.7171670 (revision: 22.1.7171670)" complete.
+build	Compilar APK	2026-12-13T17:34:38.8320856Z "Install NDK (Side by side) 22.1.7171670 (revision: 22.1.7171670)" finished.
+build	Compilar APK	2026-12-13T17:34:39.4310956Z Checking the license for package CMake 3.18.1 in /usr/local/lib/android/sdk/licenses
+build	Compilar APK	2026-12-13T17:34:39.4312018Z License for package CMake 3.18.1 accepted.
+build	Compilar APK	2026-12-13T17:34:39.4312828Z Preparing "Install CMake 3.18.1 (revision: 3.18.1)".
+build	Compilar APK	2026-12-13T17:34:40.1310891Z "Install CMake 3.18.1 (revision: 3.18.1)" ready.
+build	Compilar APK	2026-12-13T17:34:40.1311559Z Installing CMake 3.18.1 in /usr/local/lib/android/sdk/cmake/3.18.1
+build	Compilar APK	2026-12-13T17:34:40.1312297Z "Install CMake 3.18.1 (revision: 3.18.1)" complete.
+build	Compilar APK	2026-12-13T17:34:40.1312791Z "Install CMake 3.18.1 (revision: 3.18.1)" finished.
+build	Compilar APK	2026-12-13T17:34:42.1310327Z Checking the license for package Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/licenses
+build	Compilar APK	2026-12-13T17:34:42.1311104Z License for package Android SDK Build-Tools 30.0.3 accepted.
+build	Compilar APK	2026-12-13T17:34:42.1311870Z Preparing "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)".
+build	Compilar APK	2026-12-13T17:34:43.1311739Z "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" ready.
+build	Compilar APK	2026-12-13T17:34:43.1312576Z Installing Android SDK Build-Tools 30.0.3 in /usr/local/lib/android/sdk/build-tools/30.0.3
+build	Compilar APK	2026-12-13T17:34:43.1313315Z "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" complete.
+build	Compilar APK	2026-12-13T17:34:43.1313952Z "Install Android SDK Build-Tools 30.0.3 (revision: 30.0.3)" finished.
+build	Compilar APK	2026-12-13T17:34:43.1314609Z Checking the license for package Android SDK Platform 29 in /usr/local/lib/android/sdk/licenses
+build	Compilar APK	2026-12-13T17:34:43.1315198Z License for package Android SDK Platform 29 accepted.
+build	Compilar APK	2026-12-13T17:34:43.1315709Z Preparing "Install Android SDK Platform 29 (revision: 5)".
+build	Compilar APK	2026-12-13T17:34:44.5310653Z "Install Android SDK Platform 29 (revision: 5)" ready.
+build	Compilar APK	2026-12-13T17:34:44.5311715Z Installing Android SDK Platform 29 in /usr/local/lib/android/sdk/platforms/android-29
+build	Compilar APK	2026-12-13T17:34:44.5312849Z "Install Android SDK Platform 29 (revision: 5)" complete.
+build	Compilar APK	2026-12-13T17:34:44.6341913Z "Install Android SDK Platform 29 (revision: 5)" finished.
+build	Compilar APK	2026-12-13T17:34:44.8319843Z 
+build	Compilar APK	2026-12-13T17:34:44.8320852Z > Task :app:preBuild UP-TO-DATE
+build	Compilar APK	2026-12-13T17:34:44.8321531Z > Task :app:preDebugBuild UP-TO-DATE
+build	Compilar APK	2026-12-13T17:34:44.8322170Z > Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+build	Compilar APK	2026-12-13T17:34:44.8322680Z > Task :app:compileDebugAidl NO-SOURCE
+build	Compilar APK	2026-12-13T17:34:44.8323064Z > Task :app:compileDebugRenderscript NO-SOURCE
+build	Compilar APK	2026-12-13T17:34:44.9309654Z > Task :app:generateDebugBuildConfig
+build	Compilar APK	2026-12-13T17:34:44.9310883Z > Task :app:javaPreCompileDebug
+build	Compilar APK	2026-12-13T17:34:44.9311438Z > Task :app:generateDebugResValues
+build	Compilar APK	2026-12-13T17:34:44.9311917Z > Task :app:generateDebugResources
+build	Compilar APK	2026-12-13T17:34:44.9312263Z > Task :app:checkDebugAarMetadata
+build	Compilar APK	2026-12-13T17:34:45.1317891Z > Task :app:createDebugCompatibleScreenManifests
+build	Compilar APK	2026-12-13T17:34:45.1318884Z > Task :app:extractDeepLinksDebug
+build	Compilar APK	2026-12-13T17:34:45.1332930Z > Task :app:processDebugMainManifest
+build	Compilar APK	2026-12-13T17:34:45.1334009Z > Task :app:mergeDebugResources
+build	Compilar APK	2026-12-13T17:34:45.2323862Z > Task :app:processDebugManifest
+build	Compilar APK	2026-12-13T17:34:45.2360776Z > Task :app:mergeDebugShaders
+build	Compilar APK	2026-12-13T17:34:45.2390531Z > Task :app:compileDebugShaders NO-SOURCE
+build	Compilar APK	2026-12-13T17:34:45.2419904Z > Task :app:generateDebugAssets UP-TO-DATE
+build	Compilar APK	2026-12-13T17:34:45.2420829Z > Task :app:mergeDebugAssets
+build	Compilar APK	2026-12-13T17:34:45.2449874Z > Task :app:compressDebugAssets
+build	Compilar APK	2026-12-13T17:34:45.2479941Z > Task :app:processDebugJavaRes NO-SOURCE
+build	Compilar APK	2026-12-13T17:34:45.3342993Z > Task :app:checkDebugDuplicateClasses
+build	Compilar APK	2026-12-13T17:34:45.3360229Z > Task :app:mergeDebugJavaResource
+build	Compilar APK	2026-12-13T17:34:45.7310405Z > Task :app:desugarDebugFileDependencies
+build	Compilar APK	2026-12-13T17:34:45.7313010Z > Task :app:mergeExtDexDebug
+build	Compilar APK	2026-12-13T17:34:45.7313763Z > Task :app:mergeLibDexDebug
+build	Compilar APK	2026-12-13T17:34:45.9309446Z 
+build	Compilar APK	2026-12-13T17:34:45.9377972Z 
+build	Compilar APK	2026-12-13T17:34:45.9378965Z > Task :app:configureCMakeDebug[arm64-v8a] FAILED
+build	Compilar APK	2026-12-13T17:34:45.9432382Z FAILURE: Build failed with an exception.
+build	Compilar APK	2026-12-13T17:34:45.9433408Z C/C++: debug|arm64-v8a :CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9434491Z 
+build	Compilar APK	2026-12-13T17:34:45.9434852Z C/C++: debug|arm64-v8a :  An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9460064Z * What went wrong:
+build	Compilar APK	2026-12-13T17:34:45.9460731Z C/C++: debug|arm64-v8a :  compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9470444Z Execution failed for task ':app:configureCMakeDebug[arm64-v8a]'.
+build	Compilar APK	2026-12-13T17:34:45.9471193Z C/C++: debug|arm64-v8a :  values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9474979Z > [CXX1405] error when building with cmake using /home/runner/work/s3kmobile/s3kmobile/engine/android/app/jni/CMakeLists.txt: Build command failed.
+build	Compilar APK	2026-12-13T17:34:45.9476016Z C/C++: debug|arm64-v8a :  CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9481089Z   Error while executing process /usr/local/lib/android/sdk/cmake/3.18.1/bin/cmake with arguments {-H/home/runner/work/s3kmobile/s3kmobile/engine/android/app/jni -DCMAKE_SYSTEM_NAME=Android -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_SYSTEM_VERSION=23 -DANDROID_PLATFORM=android-23 -DANDROID_ABI=arm64-v8a -DCMAKE_ANDROID_ARCH_ABI=arm64-v8a -DANDROID_NDK=/usr/local/lib/android/sdk/ndk/22.1.7171670 -DCMAKE_ANDROID_NDK=/usr/local/lib/android/sdk/ndk/22.1.7171670 -DCMAKE_TOOLCHAIN_FILE=/usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake -DCMAKE_MAKE_PROGRAM=/usr/local/lib/android/sdk/cmake/3.18.1/bin/ninja -DCMAKE_LIBRARY_OUTPUT_DIRECTORY=/home/runner/work/s3kmobile/s3kmobile/engine/android/app/build/intermediates/cxx/Debug/x57113j3/obj/arm64-v8a -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/home/runner/work/s3kmobile/s3kmobile/engine/android/app/build/intermediates/cxx/Debug/x57113j3/obj/arm64-v8a -DCMAKE_BUILD_TYPE=Debug -B/home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a -GNinja -DAPP_PLATFORM=android-16 -DANDROID_STL=c++_static -DPLATFORM=Android -DRETRO_DISABLE_PLUS=false}
+build	Compilar APK	2026-12-13T17:34:45.9486202Z C/C++: debug|arm64-v8a :Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9487046Z   -- Detecting C compiler ABI info
+build	Compilar APK	2026-12-13T17:34:45.9487800Z C/C++: debug|arm64-v8a :  /usr/local/lib/android/sdk/cmake/3.18.1/share/cmake-3.18/Modules/CMakeDetermineSystem.cmake:93 (include)
+build	Compilar APK	2026-12-13T17:34:45.9488719Z   -- Detecting C compiler ABI info - done
+build	Compilar APK	2026-12-13T17:34:45.9489418Z C/C++: debug|arm64-v8a :  CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9490412Z   -- Check for working C compiler: /usr/local/lib/android/sdk/ndk/22.1.7171670/toolchains/llvm/prebuilt/linux-x86_64/bin/clang - skipped
+build	Compilar APK	2026-12-13T17:34:45.9491408Z C/C++: debug|arm64-v8a :CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9492382Z   -- Detecting C compile features
+build	Compilar APK	2026-12-13T17:34:45.9492922Z C/C++: debug|arm64-v8a :  An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9493729Z   -- Detecting C compile features - done
+build	Compilar APK	2026-12-13T17:34:45.9494480Z C/C++: debug|arm64-v8a :  compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9505438Z   -- Detecting CXX compiler ABI info
+build	Compilar APK	2026-12-13T17:34:45.9506187Z C/C++: debug|arm64-v8a :  values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9512511Z   -- Detecting CXX compiler ABI info - done
+build	Compilar APK	2026-12-13T17:34:45.9513113Z C/C++: debug|arm64-v8a :  CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9516457Z   -- Check for working CXX compiler: /usr/local/lib/android/sdk/ndk/22.1.7171670/toolchains/llvm/prebuilt/linux-x86_64/bin/clang++ - skipped
+build	Compilar APK	2026-12-13T17:34:45.9517909Z C/C++: debug|arm64-v8a :Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9522375Z   -- Detecting CXX compile features
+build	Compilar APK	2026-12-13T17:34:45.9523277Z C/C++: debug|arm64-v8a :  /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/3.18.1-g262b901/CMakeSystem.cmake:6 (include)
+build	Compilar APK	2026-12-13T17:34:45.9526009Z   -- Detecting CXX compile features - done
+build	Compilar APK	2026-12-13T17:34:45.9526852Z C/C++: debug|arm64-v8a :  /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/CMakeTmp/CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9527829Z   -- Configuring done
+build	Compilar APK	2026-12-13T17:34:45.9528534Z C/C++: debug|arm64-v8a :CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9529557Z   
+build	Compilar APK	2026-12-13T17:34:45.9530043Z C/C++: debug|arm64-v8a :  An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9531054Z   CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9531901Z C/C++: debug|arm64-v8a :  compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9532763Z     An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9533405Z C/C++: debug|arm64-v8a :  values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9534429Z     compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9535071Z C/C++: debug|arm64-v8a :  CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9535875Z     values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9536478Z C/C++: debug|arm64-v8a :Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9537320Z     CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9538253Z C/C++: debug|arm64-v8a :  /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/3.18.1-g262b901/CMakeSystem.cmake:6 (include)
+build	Compilar APK	2026-12-13T17:34:45.9552487Z   Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9553402Z C/C++: debug|arm64-v8a :  /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/CMakeTmp/CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9554858Z     /usr/local/lib/android/sdk/cmake/3.18.1/share/cmake-3.18/Modules/CMakeDetermineSystem.cmake:93 (include)
+build	Compilar APK	2026-12-13T17:34:45.9555624Z C/C++: debug|arm64-v8a :CMake Error at src/CMakeLists.txt:127 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9556289Z     CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9556735Z C/C++: debug|arm64-v8a :  Cannot find source file:
+build	Compilar APK	2026-12-13T17:34:45.9557350Z   
+build	Compilar APK	2026-12-13T17:34:45.9557801Z C/C++: debug|arm64-v8a :    dependencies/android/libvorbis/lib/analysis.c
+build	Compilar APK	2026-12-13T17:34:45.9558432Z   
+build	Compilar APK	2026-12-13T17:34:45.9559200Z C/C++: debug|arm64-v8a :  Tried extensions .c .C .c++ .cc .cpp .cxx .cu .m .M .mm .h .hh .h++ .hm
+build	Compilar APK	2026-12-13T17:34:45.9560228Z   CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9560873Z C/C++: debug|arm64-v8a :  .hpp .hxx .in .txx
+build	Compilar APK	2026-12-13T17:34:45.9561547Z     An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9562144Z C/C++: debug|arm64-v8a :CMake Error at src/CMakeLists.txt:110 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9562911Z     compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9563527Z C/C++: debug|arm64-v8a :  Cannot find source file:
+build	Compilar APK	2026-12-13T17:34:45.9564332Z     values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9564949Z C/C++: debug|arm64-v8a :    dependencies/android/libogg/src/bitwise.c
+build	Compilar APK	2026-12-13T17:34:45.9565577Z     CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9566434Z C/C++: debug|arm64-v8a :  Tried extensions .c .C .c++ .cc .cpp .cxx .cu .m .M .mm .h .hh .h++ .hm
+build	Compilar APK	2026-12-13T17:34:45.9567277Z   Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9567661Z C/C++: debug|arm64-v8a :  .hpp .hxx .in .txx
+build	Compilar APK	2026-12-13T17:34:45.9568589Z     /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/3.18.1-g262b901/CMakeSystem.cmake:6 (include)
+build	Compilar APK	2026-12-13T17:34:45.9570462Z C/C++: debug|arm64-v8a :CMake Error at src/CMakeLists.txt:127 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9571507Z     /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/CMakeTmp/CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9572351Z C/C++: debug|arm64-v8a :  No SOURCES given to target: libvorbis
+build	Compilar APK	2026-12-13T17:34:45.9572896Z   
+build	Compilar APK	2026-12-13T17:34:45.9573512Z C/C++: debug|arm64-v8a :CMake Error at src/CMakeLists.txt:110 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9574427Z   
+build	Compilar APK	2026-12-13T17:34:45.9574864Z C/C++: debug|arm64-v8a :  No SOURCES given to target: libogg
+build	Compilar APK	2026-12-13T17:34:45.9576147Z C/C++: debug|arm64-v8a :CMake Generate step failed.  Build files cannot be regenerated correctly.
+build	Compilar APK	2026-12-13T17:34:45.9576753Z 
+build	Compilar APK	2026-12-13T17:34:45.9577043Z > Task :app:processDebugManifestForPackage
+build	Compilar APK	2026-12-13T17:34:45.9577330Z 
+build	Compilar APK	2026-12-13T17:34:45.9577638Z Deprecated Gradle features were used in this build, making it incompatible with Gradle 8.0.
+build	Compilar APK	2026-12-13T17:34:45.9578088Z 
+build	Compilar APK	2026-12-13T17:34:45.9578557Z You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+build	Compilar APK	2026-12-13T17:34:45.9579430Z 
+build	Compilar APK	2026-12-13T17:34:45.9579903Z See https://docs.gradle.org/7.2/userguide/command_line_interface.html#sec:command_line_warnings
+build	Compilar APK	2026-12-13T17:34:45.9580541Z 19 actionable tasks: 19 executed
+build	Compilar APK	2026-12-13T17:34:45.9581251Z   CMake Warning at /usr/local/lib/android/sdk/ndk/22.1.7171670/build/cmake/android.toolchain.cmake:449 (message):
+build	Compilar APK	2026-12-13T17:34:45.9582016Z     An old version of CMake is being used that cannot automatically detect
+build	Compilar APK	2026-12-13T17:34:45.9582659Z     compiler attributes.  Compiler identification is being bypassed.  Some
+build	Compilar APK	2026-12-13T17:34:45.9583302Z     values may be wrong or missing.  Update to CMake 3.19 or newer to use
+build	Compilar APK	2026-12-13T17:34:45.9583886Z     CMake's built-in compiler identification.
+build	Compilar APK	2026-12-13T17:34:45.9584321Z   Call Stack (most recent call first):
+build	Compilar APK	2026-12-13T17:34:45.9585139Z     /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/3.18.1-g262b901/CMakeSystem.cmake:6 (include)
+build	Compilar APK	2026-12-13T17:34:45.9586342Z     /home/runner/work/s3kmobile/s3kmobile/engine/android/app/.cxx/Debug/x57113j3/arm64-v8a/CMakeFiles/CMakeTmp/CMakeLists.txt:2 (project)
+build	Compilar APK	2026-12-13T17:34:45.9587144Z   
+build	Compilar APK	2026-12-13T17:34:45.9587420Z   
+build	Compilar APK	2026-12-13T17:34:45.9588162Z   CMake Error at src/CMakeLists.txt:127 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9588662Z     Cannot find source file:
+build	Compilar APK	2026-12-13T17:34:45.9589261Z   
+build	Compilar APK	2026-12-13T17:34:45.9589671Z       dependencies/android/libvorbis/lib/analysis.c
+build	Compilar APK	2026-12-13T17:34:45.9590096Z   
+build	Compilar APK	2026-12-13T17:34:45.9590485Z     Tried extensions .c .C .c++ .cc .cpp .cxx .cu .m .M .mm .h .hh .h++ .hm
+build	Compilar APK	2026-12-13T17:34:45.9591009Z     .hpp .hxx .in .txx
+build	Compilar APK	2026-12-13T17:34:45.9591321Z   
+build	Compilar APK	2026-12-13T17:34:45.9591597Z   
+build	Compilar APK	2026-12-13T17:34:45.9591970Z   CMake Error at src/CMakeLists.txt:110 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9592417Z     Cannot find source file:
+build	Compilar APK	2026-12-13T17:34:45.9592802Z   
+build	Compilar APK	2026-12-13T17:34:45.9593118Z       dependencies/android/libogg/src/bitwise.c
+build	Compilar APK	2026-12-13T17:34:45.9593532Z   
+build	Compilar APK	2026-12-13T17:34:45.9593942Z     Tried extensions .c .C .c++ .cc .cpp .cxx .cu .m .M .mm .h .hh .h++ .hm
+build	Compilar APK	2026-12-13T17:34:45.9594441Z     .hpp .hxx .in .txx
+build	Compilar APK	2026-12-13T17:34:45.9594778Z   
+build	Compilar APK	2026-12-13T17:34:45.9595054Z   
+build	Compilar APK	2026-12-13T17:34:45.9595382Z   CMake Error at src/CMakeLists.txt:127 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9595879Z     No SOURCES given to target: libvorbis
+build	Compilar APK	2026-12-13T17:34:45.9596247Z   
+build	Compilar APK	2026-12-13T17:34:45.9596560Z   
+build	Compilar APK	2026-12-13T17:34:45.9597127Z   CMake Error at src/CMakeLists.txt:110 (add_library):
+build	Compilar APK	2026-12-13T17:34:45.9597580Z     No SOURCES given to target: libogg
+build	Compilar APK	2026-12-13T17:34:45.9598067Z   
+build	Compilar APK	2026-12-13T17:34:45.9598337Z   
+build	Compilar APK	2026-12-13T17:34:45.9598748Z   CMake Generate step failed.  Build files cannot be regenerated correctly.
+build	Compilar APK	2026-12-13T17:34:45.9599368Z 
+build	Compilar APK	2026-12-13T17:34:45.9599380Z 
+build	Compilar APK	2026-12-13T17:34:45.9599494Z * Try:
+build	Compilar APK	2026-12-13T17:34:45.9600189Z Run with --stacktrace option to get the stack trace. Run with --info or --debug option to get more log output. Run with --scan to get full insights.
+build	Compilar APK	2026-12-13T17:34:45.9600844Z 
+build	Compilar APK	2026-12-13T17:34:45.9601057Z * Get more help at https://help.gradle.org
+build	Compilar APK	2026-12-13T17:34:45.9601303Z 
+build	Compilar APK	2026-12-13T17:34:45.9601454Z BUILD FAILED in 58s
+build	Compilar APK	2026-12-13T17:34:46.3504753Z ##[error]Process completed with exit code 1.
