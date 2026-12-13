@@ -1,6 +1,4 @@
-# S3K RSDK (estilo Sonic 1 & 2 RSDK)
-1. `bash setup.sh`  (clona o RSDKv4 decompilado)
-2. Copie seu Data.rsdk (Sonic 2/1) pra `data/`
-3. `bash build.sh`
-Touch Controls em assets/touch (layout em touch_layout.json).
-Sonic 3 ainda precisa ser reconstruído em scripts por cima do motor.
+# S3KMOBILE v0.2
+Pasta no celular: /storage/emulated/0/S3KMobile (Data.rsdk + Sonic_Knuckles_wSonic3.bin)
+Logs: S3KMobile_log.txt e S3KMobile_logcat.txt dentro dessa pasta.
+Build: GitHub Actions (aba Actions -> Artifacts).

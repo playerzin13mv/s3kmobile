@@ -34,9 +34,6 @@ jobs:
       - name: SDL2
         run: |
           cd engine/android/app/jni
-          echo "=== conteudo de jni ==="
-          ls -la
-          cat CMakeLists.txt 2>/dev/null | head -40 || true
           if [ ! -d SDL/include ]; then
             rm -rf SDL
             git clone --depth 1 --branch release-2.28.3 https://github.com/libsdl-org/SDL SDL
@@ -46,13 +43,8 @@ jobs:
             mkdir -p "$J"
             cp SDL/android-project/app/src/main/java/org/libsdl/app/*.java "$J/"
           fi
-      - name: Nome do app
-        run: |
-          cd engine/android/app/src/main
-          sed -i 's|<string name="app_name">[^<]*</string>|<string name="app_name">S3KMOBILE</string>|' res/values/strings.xml
-          sed -i 's|android:label="[^"]*"|android:label="S3KMOBILE"|g' AndroidManifest.xml
-          grep -rn "app_name" res | head
-          grep -n "label" AndroidManifest.xml
+      - name: Patch S3KMobile (launcher, pasta, nome)
+        run: python3 tools/patch_android.py engine
       - name: Compilar APK
         run: |
           cd engine/android
