@@ -100,3 +100,20 @@ for dp, dns, fns in os.walk(ENGINE):
 rep("total de trocas de pasta:", changed)
 if changed == 0:
     rep("AVISO: o motor nao usa SDL_AndroidGetExternalStoragePath; veja as dicas acima")
+
+# ---------- 4) BASE_PATH (e aqui que o motor define a pasta dos arquivos) ----------
+BASE = '"/storage/emulated/0/S3KMobile/"'
+bp = re.compile(r'(#\s*define\s+BASE_PATH\s+)""')
+hp = os.path.join(ENGINE, "RSDKv4", "RetroEngine.hpp")
+if os.path.exists(hp):
+    t = open(hp, encoding="utf-8", errors="ignore").read()
+    t2, n = bp.subn(lambda m: m.group(1) + BASE, t)
+    if n:
+        open(hp, "w", encoding="utf-8").write(t2)
+        rep("BASE_PATH trocado em RetroEngine.hpp:", n, "ocorrencia(s) ->", BASE)
+    else:
+        rep("ERRO: nao achei '#define BASE_PATH \"\"' em RetroEngine.hpp")
+        sys.exit(1)
+else:
+    rep("ERRO: RetroEngine.hpp nao encontrado em", hp)
+    sys.exit(1)

@@ -1,0 +1,16 @@
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1815302Z S3KPATCH pacote: com.decomp.rsdkv4
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1816142Z S3KPATCH activity original do jogo: com.decomp.rsdkv4.RSDKv4
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1817564Z S3KPATCH manifest atualizado
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1819132Z S3KPATCH launcher criado em engine/android/app/src/main/java/com/s3kmobile/launcher
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1832140Z S3KPATCH dica RSDKv4/Debug.cpp:38 sprintf(pathBuffer, BASE_PATH "log.txt");
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1832627Z S3KPATCH dica RSDKv4/Debug.cpp:73 sprintf(pathBuffer, BASE_PATH "log.txt");
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1882018Z S3KPATCH dica RSDKv4/RetroEngine.cpp:316 StrCopy(dest, BASE_PATH);
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1882463Z S3KPATCH dica RSDKv4/RetroEngine.cpp:327 StrCopy(dest, BASE_PATH);
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1886466Z S3KPATCH dica RSDKv4/RetroEngine.hpp:104 #ifndef BASE_PATH
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1886907Z S3KPATCH dica RSDKv4/RetroEngine.hpp:105 #define BASE_PATH ""
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1887273Z S3KPATCH dica RSDKv4/Userdata.cpp:191 sprintf(gamePath, "%s", BASE_PATH);
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1887625Z S3KPATCH dica RSDKv4/Userdata.cpp:193 sprintf(modsPath, "%s", BASE_PATH);
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1887990Z S3KPATCH dica RSDKv4/Userdata.cpp:232 sprintf(buffer, BASE_PATH "settings.ini");
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1888457Z S3KPATCH dica RSDKv4/Userdata.cpp:619 sprintf(buffer, BASE_PATH "controllerdb.txt");
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1982070Z S3KPATCH total de trocas de pasta: 0
+build	Patch S3KMobile (launcher, pasta, nome)	2026-12-13T18:21:36.1982517Z S3KPATCH AVISO: o motor nao usa SDL_AndroidGetExternalStoragePath; veja as dicas acima
