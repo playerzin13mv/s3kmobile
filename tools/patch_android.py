@@ -179,3 +179,14 @@ for dp, dns, fns in os.walk(jroot):
 if not patched:
     rep("ERRO: getBasePath() nao encontrado nos .java")
     sys.exit(1)
+
+# ---------- 7) Diagnostico v0.6: leitor do Data.rsdk e objetos nativos (menu) ----------
+rd = os.path.join(ENGINE, "RSDKv4", "Reader.cpp")
+if os.path.exists(rd):
+    dump(rd, 0, 420, "Reader.cpp (formato do Data.rsdk)")
+no = os.path.join(ENGINE, "RSDKv4", "NativeObjects")
+if os.path.isdir(no):
+    print("S3KSRC ===== NativeObjects (arquivos) =====", flush=True)
+    for fn in sorted(os.listdir(no)):
+        print("S3KSRC %s %d bytes" % (fn, os.path.getsize(os.path.join(no, fn))), flush=True)
+rep("diagnostico v0.6 concluido")
