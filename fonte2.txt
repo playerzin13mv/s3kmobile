@@ -1,0 +1,785 @@
+===== RetroEngine::Init (RSDKv4/RetroEngine.cpp, linha 277) =====
+277: void RetroEngine::Init()
+278: {
+279:     CalculateTrigAngles();
+280:     GenerateBlendLookupTable();
+281: 
+282:     CloseRSDKContainers(); // Clears files
+283: 
+284:     Engine.usingDataFile = false;
+285:     Engine.usingBytecode = false;
+286: 
+287: #if !RETRO_USE_ORIGINAL_CODE
+288:     InitUserdata();
+289: #if RETRO_USE_MOD_LOADER
+290:     InitMods();
+291: #endif
+292: #if RETRO_USE_NETWORKING
+293:     InitNetwork();
+294: #endif
+295: 
+296:     char dest[0x200];
+297: #if RETRO_PLATFORM == RETRO_UWP
+298:     static char resourcePath[256] = { 0 };
+299: 
+300:     if (strlen(resourcePath) == 0) {
+301:         auto folder = winrt::Windows::Storage::ApplicationData::Current().LocalFolder();
+302:         auto path   = to_string(folder.Path());
+303: 
+304:         std::copy(path.begin(), path.end(), resourcePath);
+305:     }
+306: 
+307:     strcpy(dest, resourcePath);
+308:     strcat(dest, "\\");
+309:     strcat(dest, Engine.dataFile);
+310: #elif RETRO_PLATFORM == RETRO_ANDROID
+311:     StrCopy(dest, gamePath);
+312:     StrAdd(dest, Engine.dataFile[0]);
+313:     disableFocusPause = 0; // focus pause is ALWAYS enabled.
+314: #else
+315: 
+316:     StrCopy(dest, BASE_PATH);
+317:     StrAdd(dest, Engine.dataFile[0]);
+318: #endif
+319:     CheckRSDKFile(dest);
+320: #else
+321:     CheckRSDKFile("Data.rsdk");
+322: #endif
+323: 
+324: #if !RETRO_USE_ORIGINAL_CODE
+325:     for (int i = 1; i < RETRO_PACK_COUNT; ++i) {
+326:         if (!StrComp(Engine.dataFile[i], "")) {
+327:             StrCopy(dest, BASE_PATH);
+328:             StrAdd(dest, Engine.dataFile[i]);
+329:             CheckRSDKFile(dest);
+330:         }
+331:     }
+332: #endif
+333: 
+334:     gameMode = ENGINE_MAINGAME;
+335:     running  = false;
+336: #if !RETRO_USE_ORIGINAL_CODE
+337:     bool skipStart = skipStartMenu;
+338: #endif
+339:     SaveGame *saveGame = (SaveGame *)saveRAM;
+340: 
+341:     if (LoadGameConfig("Data/Game/GameConfig.bin")) {
+342:         if (InitRenderDevice()) {
+343:             if (InitAudioPlayback()) {
+344:                 InitFirstStage();
+345:                 ClearScriptData();
+346:                 initialised = true;
+347:                 running     = true;
+348: 
+349: #if !RETRO_USE_ORIGINAL_CODE
+350:                 if ((startList_Game != 0xFF && startList_Game) || (startStage_Game != 0xFF && startStage_Game) || startPlayer != 0xFF) {
+351:                     skipStart = true;
+352:                     InitStartingStage(startList_Game == 0xFF ? STAGELIST_PRESENTATION : startList_Game, startStage_Game == 0xFF ? 0 : startStage_Game,
+353:                                       startPlayer == 0xFF ? 0 : startPlayer);
+354:                 }
+355:                 else if (startSave != 0xFF && startSave <= 4) {
+356:                     if (startSave == 0) {
+357:                         SetGlobalVariableByName("options.saveSlot", 0);
+358:                         SetGlobalVariableByName("options.gameMode", 0);
+359: 
+360:                         SetGlobalVariableByName("options.stageSelectFlag", 0);
+361:                         SetGlobalVariableByName("player.lives", 3);
+362:                         SetGlobalVariableByName("player.score", 0);
+363:                         SetGlobalVariableByName("player.scoreBonus", 50000);
+364:                         SetGlobalVariableByName("specialStage.emeralds", 0);
+365:                         SetGlobalVariableByName("specialStage.listPos", 0);
+366:                         SetGlobalVariableByName("stage.player2Enabled", 0);
+367:                         SetGlobalVariableByName("lampPostID", 0); // For S1
+368:                         SetGlobalVariableByName("starPostID", 0); // For S2
+369:                         SetGlobalVariableByName("options.vsMode", 0);
+370: 
+371:                         SetGlobalVariableByName("specialStage.nextZone", 0);
+372:                         InitStartingStage(STAGELIST_REGULAR, 0, 0);
+373:                     }
+374:                     else {
+375:                         SetGlobalVariableByName("options.saveSlot", startSave);
+376:                         SetGlobalVariableByName("options.gameMode", 1);
+377:                         int slot = (startSave - 1) << 3;
+378: 
+379:                         SetGlobalVariableByName("options.stageSelectFlag", false);
+380:                         SetGlobalVariableByName("player.lives", saveGame->files[slot].lives);
+381:                         SetGlobalVariableByName("player.score", saveGame->files[slot].score);
+382:                         SetGlobalVariableByName("player.scoreBonus", saveGame->files[slot].scoreBonus);
+383:                         SetGlobalVariableByName("specialStage.emeralds", saveGame->files[slot].emeralds);
+384:                         SetGlobalVariableByName("specialStage.listPos", saveGame->files[slot].specialStageID);
+385:                         SetGlobalVariableByName("stage.player2Enabled", saveGame->files[slot].characterID == 3);
+386:                         SetGlobalVariableByName("lampPostID", 0); // For S1
+===== InitUserdata (RSDKv4/Userdata.cpp, linha 188) =====
+188: void InitUserdata()
+189: {
+190:     // userdata files are loaded from this directory
+191:     sprintf(gamePath, "%s", BASE_PATH);
+192: #if RETRO_USE_MOD_LOADER
+193:     sprintf(modsPath, "%s", BASE_PATH);
+194: #endif
+195: 
+196: #if RETRO_PLATFORM == RETRO_OSX
+197:     sprintf(gamePath, "%s/RSDKv4", getResourcesPath());
+198:     sprintf(modsPath, "%s/RSDKv4/", getResourcesPath());
+199: 
+200:     mkdir(gamePath, 0777);
+201: #elif RETRO_PLATFORM == RETRO_ANDROID
+202:     {
+203:         char buffer[0x200];
+204: 
+205:         JNIEnv *env      = (JNIEnv *)SDL_AndroidGetJNIEnv();
+206:         jobject activity = (jobject)SDL_AndroidGetActivity();
+207:         jclass cls(env->GetObjectClass(activity));
+208:         jmethodID method = env->GetMethodID(cls, "getBasePath", "()Ljava/lang/String;");
+209:         auto ret         = env->CallObjectMethod(activity, method);
+210: 
+211:         strcpy(buffer, env->GetStringUTFChars((jstring)ret, NULL));
+212: 
+213:         sprintf(gamePath, "%s", buffer);
+214: #if RETRO_USE_MOD_LOADER
+215:         sprintf(modsPath, "%s", buffer);
+216: #endif
+217: 
+218:         env->DeleteLocalRef(activity);
+219:         env->DeleteLocalRef(cls);
+220:     }
+221: #endif
+222: 
+223:     char buffer[0x100];
+224: #if RETRO_PLATFORM == RETRO_UWP
+225:     if (!usingCWD)
+226:         sprintf(buffer, "%s/settings.ini", getResourcesPath());
+227:     else
+228:         sprintf(buffer, "%ssettings.ini", gamePath);
+229: #elif RETRO_PLATFORM == RETRO_OSX || RETRO_PLATFORM == RETRO_ANDROID
+230:     sprintf(buffer, "%s/settings.ini", gamePath);
+231: #else
+232:     sprintf(buffer, BASE_PATH "settings.ini");
+233: #endif
+234:     FileIO *file = fOpen(buffer, "rb");
+235:     if (!file) {
+236:         IniParser ini;
+237: 
+238:         ini.SetBool("Dev", "DevMenu", Engine.devMenu = false);
+239:         ini.SetBool("Dev", "EngineDebugMode", engineDebugMode = false);
+240:         ini.SetBool("Dev", "TxtScripts", forceUseScripts = false);
+241:         forceUseScripts_Config = forceUseScripts;
+242:         ini.SetInteger("Dev", "StartingCategory", Engine.startList = 255);
+243:         ini.SetInteger("Dev", "StartingScene", Engine.startStage = 255);
+244:         ini.SetInteger("Dev", "StartingPlayer", Engine.startPlayer = 255);
+245:         ini.SetInteger("Dev", "StartingSaveFile", Engine.startSave = 255);
+246:         ini.SetInteger("Dev", "FastForwardSpeed", Engine.fastForwardSpeed = 8);
+247:         Engine.startList_Game  = Engine.startList;
+248:         Engine.startStage_Game = Engine.startStage;
+249: 
+250:         ini.SetBool("Dev", "UseHQModes", Engine.useHQModes = true);
+251:         ini.SetString("Dev", "DataFile", (char *)"Data.rsdk");
+252:         StrCopy(Engine.dataFile[0], "Data.rsdk");
+253:         if (!StrComp(Engine.dataFile[1], "")) {
+254:             ini.SetString("Dev", "DataFile2", (char *)"Data2.rsdk");
+255:             StrCopy(Engine.dataFile[1], "Data2.rsdk");
+256:         }
+257:         if (!StrComp(Engine.dataFile[2], "")) {
+258:             ini.SetString("Dev", "DataFile3", (char *)"Data3.rsdk");
+259:             StrCopy(Engine.dataFile[2], "Data3.rsdk");
+260:         }
+261:         if (!StrComp(Engine.dataFile[3], "")) {
+262:             ini.SetString("Dev", "DataFile4", (char *)"Data4.rsdk");
+263:             StrCopy(Engine.dataFile[3], "Data4.rsdk");
+264:         }
+265: 
+266:         ini.SetInteger("Game", "Language", Engine.language = RETRO_EN);
+267:         ini.SetInteger("Game", "GameType", Engine.gameTypeID = 0);
+268:         ini.SetBool("Game", "SkipStartMenu", skipStartMenu = false);
+269:         skipStartMenu_Config = skipStartMenu;
+270:         ini.SetInteger("Game", "DisableFocusPause", disableFocusPause = 0);
+271:         disableFocusPause_Config = disableFocusPause;
+272: 
+273: #if RETRO_USE_NETWORKING
+274:         ini.SetString("Network", "Host", (char *)"127.0.0.1");
+275:         StrCopy(networkHost, "127.0.0.1");
+276:         ini.SetInteger("Network", "Port", networkPort = 50);
+277: #endif
+278: 
+279:         ini.SetBool("Window", "FullScreen", Engine.startFullScreen = DEFAULT_FULLSCREEN);
+280:         ini.SetBool("Window", "Borderless", Engine.borderless = false);
+281:         ini.SetBool("Window", "VSync", Engine.vsync = false);
+282:         ini.SetInteger("Window", "ScalingMode", Engine.scalingMode = 0);
+283:         ini.SetInteger("Window", "WindowScale", Engine.windowScale = 2);
+284:         ini.SetInteger("Window", "ScreenWidth", SCREEN_XSIZE_CONFIG = DEFAULT_SCREEN_XSIZE);
+285:         SCREEN_XSIZE = SCREEN_XSIZE_CONFIG;
+286:         ini.SetInteger("Window", "RefreshRate", Engine.refreshRate = 60);
+287:         ini.SetInteger("Window", "DimLimit", Engine.dimLimit = 300);
+288:         Engine.dimLimit *= Engine.refreshRate;
+289: 
+290:         ini.SetFloat("Audio", "BGMVolume", bgmVolume / (float)MAX_VOLUME);
+291:         ini.SetFloat("Audio", "SFXVolume", sfxVolume / (float)MAX_VOLUME);
+292: 
+293: #if RETRO_USING_SDL2
+294:         ini.SetInteger("Keyboard 1", "Up", inputDevice[INPUT_UP].keyMappings = SDL_SCANCODE_UP);
+295:         ini.SetInteger("Keyboard 1", "Down", inputDevice[INPUT_DOWN].keyMappings = SDL_SCANCODE_DOWN);
+296:         ini.SetInteger("Keyboard 1", "Left", inputDevice[INPUT_LEFT].keyMappings = SDL_SCANCODE_LEFT);
+297:         ini.SetInteger("Keyboard 1", "Right", inputDevice[INPUT_RIGHT].keyMappings = SDL_SCANCODE_RIGHT);
+===== WriteSettings (RSDKv4/Userdata.cpp, linha 651) =====
+651: void WriteSettings()
+652: {
+653:     IniParser ini;
+654: 
+655:     ini.SetComment("Dev", "DevMenuComment", "Enable this flag to activate dev menu via the ESC key");
+656:     ini.SetBool("Dev", "DevMenu", Engine.devMenu);
+657:     ini.SetComment("Dev", "DebugModeComment",
+658:                    "Enable this flag to activate features used for debugging the engine (may result in slightly slower game speed)");
+659:     ini.SetBool("Dev", "EngineDebugMode", engineDebugMode);
+660:     ini.SetComment("Dev", "ScriptsComment", "Enable this flag to force the engine to load from the scripts folder instead of from bytecode");
+661:     ini.SetBool("Dev", "TxtScripts", forceUseScripts_Config);
+662:     ini.SetComment("Dev", "SCComment", "Sets the starting category ID");
+663:     ini.SetInteger("Dev", "StartingCategory", Engine.startList);
+664:     ini.SetComment("Dev", "SSComment", "Sets the starting scene ID");
+665:     ini.SetInteger("Dev", "StartingScene", Engine.startStage);
+666:     ini.SetComment("Dev", "SPComment", "Sets the starting player ID");
+667:     ini.SetInteger("Dev", "StartingPlayer", Engine.startPlayer);
+668:     ini.SetComment("Dev", "SSaveComment", "Sets the starting save file ID");
+669:     ini.SetInteger("Dev", "StartingSaveFile", Engine.startSave);
+670:     ini.SetComment("Dev", "FFComment", "Determines how fast the game will be when fastforwarding is active");
+671:     ini.SetInteger("Dev", "FastForwardSpeed", Engine.fastForwardSpeed);
+672:     ini.SetComment(
+673:         "Dev", "UseHQComment",
+674:         "Determines if applicable rendering modes (such as 3D floor from special stages) will render in \"High Quality\" mode or standard mode");
+675:     ini.SetBool("Dev", "UseHQModes", Engine.useHQModes);
+===== main (RSDKv4/main.cpp, linha 51) =====
+51: int main(int argc, char *argv[])
+52: {
+53: #if !RETRO_USE_ORIGINAL_CODE
+54:     parseArguments(argc, argv);
+55: #endif
+56: 
+57:     SDL_SetHint(SDL_HINT_WINRT_HANDLE_BACK_BUTTON, "1");
+58:     Engine.Init();
+59:     Engine.Run();
+60: 
+61: #if !RETRO_USE_ORIGINAL_CODE
+62:     if (Engine.consoleEnabled) {
+63: #if RETRO_PLATFORM == RETRO_WIN
+64:         FreeConsole();
+65: #endif
+66:     }
+67: #endif
+68: 
+69:     return 0;
+70: }
+71: 
+72: #if RETRO_PLATFORM == RETRO_UWP
+73: int __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) { return SDL_WinRTRunApp(main, NULL); }
+74: #endif
+public String getBasePath() {
+        Context c = getApplicationContext();
+        requestPermissions(new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE}, 0);
+        String p = Environment.getExternalStorageDirectory().getAbsolutePath() + "/RSDK/v4";
+        //getExternalStorageDirectory is deprecated. I do not care.
+        new File(p).mkdirs();
+        return p + "/";
+    }
+===== Reader.cpp (formato do Data.rsdk) (RSDKv4/Reader.cpp, linha 1) =====
+1: #include "RetroEngine.hpp"
+2: #include <string>
+3: 
+4: RSDKContainer rsdkContainer;
+5: 
+6: char fileName[0x100];
+7: byte fileBuffer[0x2000];
+8: int fileSize          = 0;
+9: int vFileSize         = 0;
+10: int readPos           = 0;
+11: int readSize          = 0;
+12: int bufferPosition    = 0;
+13: int virtualFileOffset = 0;
+14: bool useEncryption    = false;
+15: byte packID           = 0;
+16: byte eStringPosA;
+17: byte eStringPosB;
+18: byte eStringNo;
+19: byte eNybbleSwap;
+20: byte encryptionStringA[0x10];
+21: byte encryptionStringB[0x10];
+22: 
+23: FileIO *cFileHandle = nullptr;
+24: 
+25: bool CheckRSDKFile(const char *filePath)
+26: {
+27:     FileInfo info;
+28: 
+29:     char filePathBuffer[0x100];
+30: #if RETRO_PLATFORM == RETRO_OSX
+31:     char pathBuf[0x100];
+32:     sprintf(pathBuf, "%s/%s", gamePath, filePath);
+33:     sprintf(filePathBuffer, "%s", pathBuf);
+34: #else
+35:     sprintf(filePathBuffer, "%s", filePath);
+36: #endif
+37: 
+38:     cFileHandle = fOpen(filePathBuffer, "rb");
+39:     if (cFileHandle) {
+40:         byte signature[6] = { 'R', 'S', 'D', 'K', 'v', 'B' };
+41:         byte buf          = 0;
+42:         for (int i = 0; i < 6; ++i) {
+43:             fRead(&buf, 1, 1, cFileHandle);
+44:             if (buf != signature[i])
+45:                 return false;
+46:         }
+47: 
+48:         Engine.usingDataFile = true;
+49: #if !RETRO_USE_ORIGINAL_CODE
+50:         Engine.usingDataFile_Config = true;
+51: #endif
+52: 
+53:         StrCopy(rsdkContainer.packNames[rsdkContainer.packCount], filePathBuffer);
+54: 
+55:         byte b[4];
+56:         fRead(&b, 2, 1, cFileHandle);
+57:         ushort fileCount = (b[1] << 8) | (b[0] << 0);
+58:         for (int f = 0; f < fileCount; ++f) {
+59:             for (int y = 0; y < 4; ++y) {
+60:                 fRead(b, 1, 4, cFileHandle);
+61:                 rsdkContainer.files[f].hash[y] = (b[0] << 24) | (b[1] << 16) | (b[2] << 8) | (b[3] << 0);
+62:             }
+63: 
+64:             fRead(b, 4, 1, cFileHandle);
+65:             rsdkContainer.files[f].offset = (b[3] << 24) | (b[2] << 16) | (b[1] << 8) | (b[0] << 0);
+66:             fRead(b, 4, 1, cFileHandle);
+67:             rsdkContainer.files[f].filesize = (b[3] << 24) | (b[2] << 16) | (b[1] << 8) | (b[0] << 0);
+68: 
+69:             rsdkContainer.files[f].encrypted = (rsdkContainer.files[f].filesize & 0x80000000);
+70:             rsdkContainer.files[f].filesize &= 0x7FFFFFFF;
+71: 
+72:             rsdkContainer.files[f].packID = rsdkContainer.packCount;
+73: 
+74:             rsdkContainer.fileCount++;
+75:         }
+76: 
+77:         fClose(cFileHandle);
+78:         cFileHandle = NULL;
+79:         if (LoadFile("Bytecode/GlobalCode.bin", &info)) {
+80:             Engine.usingBytecode = true;
+81:             CloseFile();
+82:         }
+83:         PrintLog("loaded datapack '%s'", filePathBuffer);
+84: 
+85:         rsdkContainer.packCount++;
+86:         return true;
+87:     }
+88:     else {
+89:         Engine.usingDataFile = false;
+90: #if !RETRO_USE_ORIGINAL_CODE
+91:         Engine.usingDataFile_Config = false;
+92: #endif
+93:         cFileHandle = NULL;
+94: 
+95:         if (LoadFile("Bytecode/GlobalCode.bin", &info)) {
+96:             Engine.usingBytecode = true;
+97:             CloseFile();
+98:         }
+99:         PrintLog("Couldn't load datapack '%s'", filePathBuffer);
+100:         return false;
+101:     }
+102: }
+103: 
+104: #if !RETRO_USE_ORIGINAL_CODE
+105: int CheckFileInfo(const char *filepath)
+106: {
+107:     char pathBuf[0x100];
+108:     StrCopy(pathBuf, filepath);
+109:     uint hash[4];
+110:     int len = StrLength(pathBuf);
+111:     GenerateMD5FromString(pathBuf, len, &hash[0], &hash[1], &hash[2], &hash[3]);
+112: 
+113:     for (int f = 0; f < rsdkContainer.fileCount; ++f) {
+114:         RSDKFileInfo *file = &rsdkContainer.files[f];
+115: 
+116:         bool match = true;
+117:         for (int h = 0; h < 4; ++h) {
+118:             if (hash[h] != file->hash[h]) {
+119:                 match = false;
+120:                 break;
+121:             }
+122:         }
+123:         if (!match)
+124:             continue;
+125: 
+126:         return f;
+127:     }
+128:     return -1;
+129: }
+130: 
+131: inline bool ends_with(std::string const &value, std::string const &ending)
+132: {
+133:     if (ending.size() > value.size())
+134:         return false;
+135:     return std::equal(ending.rbegin(), ending.rend(), value.rbegin());
+136: }
+137: #endif
+138: 
+139: bool LoadFile(const char *filePath, FileInfo *fileInfo)
+140: {
+141:     MEM_ZEROP(fileInfo);
+142: 
+143:     if (cFileHandle)
+144:         fClose(cFileHandle);
+145: 
+146:     char filePathBuf[0x100];
+147:     StrCopy(filePathBuf, filePath);
+148:     bool forceFolder = false;
+149: #if RETRO_USE_MOD_LOADER
+150:     // Fixes ".ani" ".Ani" bug and any other case differences
+151:     char pathLower[0x100];
+152:     memset(pathLower, 0, sizeof(char) * 0x100);
+153:     for (int c = 0; c < strlen(filePathBuf); ++c) {
+154:         pathLower[c] = tolower(filePathBuf[c]);
+155:     }
+156: 
+157:     bool addPath = true;
+158:     int m = activeMod != -1 ? activeMod : 0; 
+159:     for (; m < modList.size(); ++m) {
+160:         if (modList[m].active) {
+161:             std::map<std::string, std::string>::const_iterator iter = modList[m].fileMap.find(pathLower);
+162:             if (iter != modList[m].fileMap.cend()) {
+163:                 StrCopy(filePathBuf, iter->second.c_str());
+164:                 forceFolder = true;
+165:                 addPath     = false;
+166:                 break;
+167:             }
+168:         }
+169:         if (activeMod != -1)
+170:             break;
+171:     }
+172: 
+173:     if (forceUseScripts && !forceFolder) {
+174:         if (std::string(filePathBuf).rfind("Data/Scripts/", 0) == 0 && ends_with(std::string(filePathBuf), "txt")) {
+175:             // is a script, since those dont exist normally, load them from "scripts/"
+176:             forceFolder   = true;
+177:             Engine.usingDataFile = false;
+178:             addPath              = true;
+179:             std::string fStr     = std::string(filePathBuf);
+180:             fStr.erase(fStr.begin(), fStr.begin() + 5); // remove "Data/"
+181:             StrCopy(filePathBuf, fStr.c_str());
+182:         }
+183:     }
+184: #endif
+185: 
+186: #if RETRO_PLATFORM == RETRO_OSX || RETRO_PLATFORM == RETRO_ANDROID
+187: #if RETRO_USE_MOD_LOADER
+188:     if (addPath) {
+189: #else
+190:     if (true) {
+191: #endif
+192:         char pathBuf[0x100];
+193:         sprintf(pathBuf, "%s/%s", gamePath, filePathBuf);
+194:         sprintf(filePathBuf, "%s", pathBuf);
+195:     }
+196: #endif
+197: 
+198:     cFileHandle = NULL;
+199: #if !RETRO_USE_ORIGINAL_CODE
+200:     StringLowerCase(fileInfo->fileName, filePath);
+201:     StrCopy(fileName, fileInfo->fileName);
+202: 
+203:     int fileIndex = CheckFileInfo(fileName);
+204:     if (fileIndex != -1 && !forceFolder) {
+205:         RSDKFileInfo *file = &rsdkContainer.files[fileIndex];
+206:         packID      = file->packID;
+207:         cFileHandle = fOpen(rsdkContainer.packNames[file->packID], "rb");
+208:         if (cFileHandle) {
+209:             fSeek(cFileHandle, 0, SEEK_END);
+210:             fileSize = (int)fTell(cFileHandle);
+211: 
+212:             vFileSize         = file->filesize;
+213:             virtualFileOffset = file->offset;
+214:             readPos           = file->offset;
+215:             readSize          = 0;
+216:             bufferPosition    = 0;
+217:             fSeek(cFileHandle, virtualFileOffset, SEEK_SET);
+218: 
+219:             useEncryption = file->encrypted;
+220:             memset(fileInfo->encryptionStringA, 0, 0x10 * sizeof(byte));
+221:             memset(fileInfo->encryptionStringB, 0, 0x10 * sizeof(byte));
+222:             if (useEncryption) {
+223:                 GenerateELoadKeys(vFileSize, (vFileSize >> 1) + 1);
+224:                 eStringNo   = (vFileSize & 0x1FC) >> 2;
+225:                 eStringPosA = 0;
+226:                 eStringPosB = 8;
+227:                 eNybbleSwap = 0;
+228:                 memcpy(fileInfo->encryptionStringA, encryptionStringA, 0x10 * sizeof(byte));
+229:                 memcpy(fileInfo->encryptionStringB, encryptionStringB, 0x10 * sizeof(byte));
+230:             }
+231: 
+232:             fileInfo->readPos           = readPos;
+233:             fileInfo->fileSize          = fileSize;
+234:             fileInfo->vfileSize         = vFileSize;
+235:             fileInfo->virtualFileOffset = virtualFileOffset;
+236:             fileInfo->eStringNo         = eStringNo;
+237:             fileInfo->eStringPosB       = eStringPosB;
+238:             fileInfo->eStringPosA       = eStringPosA;
+239:             fileInfo->eNybbleSwap       = eNybbleSwap;
+240:             fileInfo->bufferPosition    = bufferPosition;
+241:             fileInfo->useEncryption     = useEncryption;
+242:             fileInfo->packID            = packID;
+243:             fileInfo->usingDataPack     = true;
+244:             PrintLog("Loaded Data File '%s'", filePath);
+245: 
+246:             Engine.usingDataFile = true;
+247: 
+248:             return true;
+249:         }
+250: #else
+251:     if (Engine.usingDataFile) {
+252:         StringLowerCase(fileInfo->fileName, filePath);
+253:         StrCopy(fileName, fileInfo->fileName);
+254:         uint hash[4];
+255:         int len = StrLength(fileInfo->fileName);
+256:         GenerateMD5FromString(fileInfo->fileName, len, &hash[0], &hash[1], &hash[2], &hash[3]);
+257: 
+258:         for (int f = 0; f < rsdkContainer.fileCount; ++f) {
+259:             RSDKFileInfo *file = &rsdkContainer.files[f];
+260: 
+261:             bool match = true;
+262:             for (int h = 0; h < 4; ++h) {
+263:                 if (hash[h] != file->hash[h]) {
+264:                     match = false;
+265:                     break;
+266:                 }
+267:             }
+268:             if (!match)
+269:                 continue;
+270: 
+271:             packID      = file->packID;
+272:             cFileHandle = fOpen(rsdkContainer.packNames[file->packID], "rb");
+273:             if (cFileHandle) {
+274:                 fSeek(cFileHandle, 0, SEEK_END);
+275:                 fileSize = (int)fTell(cFileHandle);
+276: 
+277:                 vFileSize         = file->filesize;
+278:                 virtualFileOffset = file->offset;
+279:                 readPos           = file->offset;
+280:                 readSize          = 0;
+281:                 bufferPosition    = 0;
+282:                 fSeek(cFileHandle, virtualFileOffset, SEEK_SET);
+283: 
+284:                 useEncryption = file->encrypted;
+285:                 memset(fileInfo->encryptionStringA, 0, 0x10 * sizeof(byte));
+286:                 memset(fileInfo->encryptionStringB, 0, 0x10 * sizeof(byte));
+287:                 if (useEncryption) {
+288:                     GenerateELoadKeys(vFileSize, (vFileSize >> 1) + 1);
+289:                     eStringNo   = (vFileSize & 0x1FC) >> 2;
+290:                     eStringPosA = 0;
+291:                     eStringPosB = 8;
+292:                     eNybbleSwap = 0;
+293:                     memcpy(fileInfo->encryptionStringA, encryptionStringA, 0x10 * sizeof(byte));
+294:                     memcpy(fileInfo->encryptionStringB, encryptionStringB, 0x10 * sizeof(byte));
+295:                 }
+296: 
+297:                 fileInfo->readPos           = readPos;
+298:                 fileInfo->fileSize          = fileSize;
+299:                 fileInfo->vfileSize         = vFileSize;
+300:                 fileInfo->virtualFileOffset = virtualFileOffset;
+301:                 fileInfo->eStringNo         = eStringNo;
+302:                 fileInfo->eStringPosB       = eStringPosB;
+303:                 fileInfo->eStringPosA       = eStringPosA;
+304:                 fileInfo->eNybbleSwap       = eNybbleSwap;
+305:                 fileInfo->bufferPosition    = bufferPosition;
+306:                 fileInfo->useEncryption     = useEncryption;
+307:                 fileInfo->packID            = packID;
+308:                 fileInfo->usingDataPack     = true;
+309:                 PrintLog("Loaded Data File '%s'", filePath);
+310: 
+311:                 return true;
+312:             }
+313:             else {
+314:                 break;
+315:             }
+316:         }
+317: #endif
+318:         PrintLog("Couldn't load file '%s'", filePath);
+319:         return false;
+320:     }
+321:     else {
+322:         StrCopy(fileInfo->fileName, filePathBuf);
+323:         StrCopy(fileName, fileInfo->fileName);
+324: 
+325:         cFileHandle = fOpen(fileInfo->fileName, "rb");
+326:         if (!cFileHandle) {
+327:             PrintLog("Couldn't load file '%s'", filePath);
+328:             return false;
+329:         }
+330:         virtualFileOffset = 0;
+331:         fSeek(cFileHandle, 0, SEEK_END);
+332:         fileInfo->fileSize = (int)fTell(cFileHandle);
+333:         fileSize = fileInfo->vfileSize = fileInfo->fileSize;
+334:         fSeek(cFileHandle, 0, SEEK_SET);
+335:         readPos           = 0;
+336:         fileInfo->readPos = readPos;
+337:         packID = fileInfo->packID = -1;
+338:         fileInfo->usingDataPack   = false;
+339:         bufferPosition            = 0;
+340:         readSize                  = 0;
+341:         useEncryption             = false;
+342: 
+343: #if !RETRO_USE_ORIGINAL_CODE
+344:         Engine.usingDataFile = false;
+345: #endif
+346: 
+347:         PrintLog("Loaded File '%s'", filePath);
+348:         return true;
+349:     }
+350: }
+351: 
+352: void GenerateELoadKeys(uint key1, uint key2)
+353: {
+354:     char buffer[0x20];
+355:     uint hash[0x4];
+356: 
+357:     // StringA
+358:     ConvertIntegerToString(buffer, key1);
+359:     int len = StrLength(buffer);
+360:     GenerateMD5FromString(buffer, len, &hash[0], &hash[1], &hash[2], &hash[3]);
+361: 
+362: #if !RETRO_USE_ORIGINAL_CODE
+363:     for (int i = 0; i < 4; ++i)
+364:         for (int j = 0; j < 4; ++j) encryptionStringA[i * 4 + j] = (hash[i] >> (8 * (j ^ 3))) & 0xFF;
+365: #else
+366:     for (int y = 0; y < 0x10; y += 4) {
+367:         encryptionStringA[y + 3] = hash[y + 0];
+368:         encryptionStringA[y + 2] = hash[y + 1];
+369:         encryptionStringA[y + 1] = hash[y + 2];
+370:         encryptionStringA[y + 0] = hash[y + 3];
+371:     }
+372: #endif
+373: 
+374:     // StringB
+375:     ConvertIntegerToString(buffer, key2);
+376:     len = StrLength(buffer);
+377:     GenerateMD5FromString(buffer, len, &hash[0], &hash[1], &hash[2], &hash[3]);
+378: 
+379: #if !RETRO_USE_ORIGINAL_CODE
+380:     for (int i = 0; i < 4; ++i)
+381:         for (int j = 0; j < 4; ++j) encryptionStringB[i * 4 + j] = (hash[i] >> (8 * (j ^ 3))) & 0xFF;
+382: #else
+383:     for (int y = 0; y < 0x10; y += 4) {
+384:         encryptionStringB[y + 3] = hash[y + 0];
+385:         encryptionStringB[y + 2] = hash[y + 1];
+386:         encryptionStringB[y + 1] = hash[y + 2];
+387:         encryptionStringB[y + 0] = hash[y + 3];
+388:     }
+389: #endif
+390: }
+391: 
+392: const uint ENC_KEY_2 = 0x24924925;
+393: const uint ENC_KEY_1 = 0xAAAAAAAB;
+394: int mulUnsignedHigh(uint arg1, int arg2) { return (int)(((unsigned long long)arg1 * (unsigned long long)arg2) >> 32); }
+395: 
+396: void FileRead(void *dest, int size)
+397: {
+398:     byte *data = (byte *)dest;
+399:     memset(data, 0, size);
+400: 
+401:     if (readPos <= fileSize) {
+402:         if (useEncryption) {
+403:             while (size > 0) {
+404:                 if (bufferPosition == readSize)
+405:                     FillFileBuffer();
+406: 
+407:                 *data = encryptionStringB[eStringPosB] ^ eStringNo ^ fileBuffer[bufferPosition++];
+408:                 if (eNybbleSwap)
+409:                     *data = ((*data << 4) + (*data >> 4)) & 0xFF;
+410:                 *data ^= encryptionStringA[eStringPosA];
+411: 
+412:                 ++eStringPosA;
+413:                 ++eStringPosB;
+414:                 if (eStringPosA <= 0x0F) {
+415:                     if (eStringPosB > 0x0C) {
+416:                         eStringPosB = 0;
+417:                         eNybbleSwap ^= 0x01;
+418:                     }
+419:                 }
+420:                 else if (eStringPosB <= 0x08) {
+===== NativeObjects (arquivos) =====
+AboutScreen.cpp 11148 bytes
+AboutScreen.hpp 952 bytes
+AchievementDisplay.cpp 2690 bytes
+AchievementDisplay.hpp 644 bytes
+AchievementsButton.cpp 2518 bytes
+AchievementsButton.hpp 589 bytes
+AchievementsMenu.cpp 6100 bytes
+AchievementsMenu.hpp 566 bytes
+All.cpp 1267 bytes
+BackButton.cpp 1694 bytes
+BackButton.hpp 495 bytes
+CWSplash.cpp 1802 bytes
+CWSplash.hpp 369 bytes
+CreditText.cpp 1546 bytes
+CreditText.hpp 687 bytes
+DialogPanel.cpp 8762 bytes
+DialogPanel.hpp 916 bytes
+FadeScreen.cpp 2733 bytes
+FadeScreen.hpp 616 bytes
+InstructionsScreen.cpp 27004 bytes
+InstructionsScreen.hpp 1423 bytes
+LeaderboardsButton.cpp 2490 bytes
+LeaderboardsButton.hpp 589 bytes
+MenuBG.cpp 4799 bytes
+MenuBG.hpp 616 bytes
+MenuControl.cpp 26543 bytes
+MenuControl.hpp 1534 bytes
+ModInfoButton.cpp 198 bytes
+ModInfoButton.hpp 269 bytes
+ModsButton.cpp 2469 bytes
+ModsButton.hpp 586 bytes
+ModsMenu.cpp 177 bytes
+ModsMenu.hpp 239 bytes
+MultiplayerButton.cpp 2986 bytes
+MultiplayerButton.hpp 602 bytes
+MultiplayerHandler.cpp 6703 bytes
+MultiplayerHandler.hpp 515 bytes
+MultiplayerScreen.cpp 50101 bytes
+MultiplayerScreen.hpp 1998 bytes
+NativeObjects.hpp 1599 bytes
+OptionsButton.cpp 2456 bytes
+OptionsButton.hpp 551 bytes
+OptionsMenu.cpp 14407 bytes
+OptionsMenu.hpp 1463 bytes
+PauseMenu.cpp 24593 bytes
+PauseMenu.hpp 1762 bytes
+PlayerSelectScreen.cpp 17434 bytes
+PlayerSelectScreen.hpp 998 bytes
+PushButton.cpp 6385 bytes
+PushButton.hpp 740 bytes
+RecordsScreen.cpp 35932 bytes
+RecordsScreen.hpp 1624 bytes
+RetroGameLoop.cpp 5345 bytes
+RetroGameLoop.hpp 255 bytes
+SaveSelect.cpp 29776 bytes
+SaveSelect.hpp 1531 bytes
+SegaIDButton.cpp 999 bytes
+SegaIDButton.hpp 519 bytes
+SegaSplash.cpp 6207 bytes
+SegaSplash.hpp 391 bytes
+SettingsScreen.cpp 52343 bytes
+SettingsScreen.hpp 2147 bytes
+StaffCredits.cpp 7958 bytes
+StaffCredits.hpp 802 bytes
+StartGameButton.cpp 3984 bytes
+StartGameButton.hpp 584 bytes
+SubMenuButton.cpp 5661 bytes
+SubMenuButton.hpp 892 bytes
+TextLabel.cpp 2290 bytes
+TextLabel.hpp 799 bytes
+TimeAttack.cpp 30184 bytes
+TimeAttack.hpp 1379 bytes
+TimeAttackButton.cpp 2790 bytes
+TimeAttackButton.hpp 602 bytes
+TitleScreen.cpp 20671 bytes
+TitleScreen.hpp 1181 bytes
+VirtualDPad.cpp 4943 bytes
+VirtualDPad.hpp 716 bytes
+VirtualDPadM.cpp 3394 bytes
+VirtualDPadM.hpp 448 bytes
+ZoneButton.cpp 5110 bytes
+ZoneButton.hpp 788 bytes

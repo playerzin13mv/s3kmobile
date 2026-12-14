@@ -183,10 +183,32 @@ if not patched:
 # ---------- 7) Diagnostico v0.6: leitor do Data.rsdk e objetos nativos (menu) ----------
 rd = os.path.join(ENGINE, "RSDKv4", "Reader.cpp")
 if os.path.exists(rd):
-    dump(rd, 0, 420, "Reader.cpp (formato do Data.rsdk)")
+    dump(rd, 415, 230, "Reader.cpp parte 2 (descriptografia)")
 no = os.path.join(ENGINE, "RSDKv4", "NativeObjects")
 if os.path.isdir(no):
     print("S3KSRC ===== NativeObjects (arquivos) =====", flush=True)
     for fn in sorted(os.listdir(no)):
         print("S3KSRC %s %d bytes" % (fn, os.path.getsize(os.path.join(no, fn))), flush=True)
 rep("diagnostico v0.6 concluido")
+
+# ---------- 8) Diagnostico v0.7: nomes de arquivos usados no codigo + mod loader ----------
+strrx = re.compile(r'"((?:Data|Bytecode|Stages|Scripts)/[^"\\]*)"')
+names = set()
+modctx = []
+for dp, dns, fns in os.walk(os.path.join(ENGINE, "RSDKv4")):
+    for fn in fns:
+        if not fn.endswith((".cpp", ".hpp")): continue
+        pth = os.path.join(dp, fn)
+        try: ls = open(pth, encoding="utf-8", errors="ignore").read().splitlines()
+        except Exception: continue
+        for idx, line in enumerate(ls):
+            for m in strrx.finditer(line):
+                names.add(m.group(1))
+            if "mod.ini" in line and len(modctx) < 3:
+                modctx.append((pth, idx))
+print("S3KSRC ===== NOMES (strings Data/ Bytecode/ Stages/ no codigo) =====", flush=True)
+for n in sorted(names):
+    print("S3KSRC NOME " + n, flush=True)
+for pth, idx in modctx:
+    dump(pth, max(0, idx - 6), 70, "mod.ini")
+rep("diagnostico v0.7 concluido:", len(names), "nomes")
