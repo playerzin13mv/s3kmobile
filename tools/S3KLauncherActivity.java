@@ -30,10 +30,11 @@ import java.util.LinkedList;
 import java.util.Locale;
 
 public class S3KLauncherActivity extends Activity {
-    static final String VERSION = "v0.7";
+    static final String VERSION = "v0.14";
     static final String NEXT_ACTIVITY = "__NEXT_ACTIVITY__";
     static final String DATA_NAME = "Data.rsdk";
     static final String ROM_NAME = "Sonic_Knuckles_wSonic3.bin";
+    static final String CORE = "S3KCore";
     static final int REQ_DATA = 1, REQ_ROM = 2, REQ_PERM = 3;
 
     static File dir;
@@ -216,6 +217,14 @@ public class S3KLauncherActivity extends Activity {
 
         boolean hasData = new File(dir, DATA_NAME).length() > 0;
         boolean hasRom = new File(dir, ROM_NAME).length() > 0;
+        if (!hasCore()) {
+            status.setText("Faltam arquivos essenciais do jogo.\n\nExtraia o " + CORE + ".zip dentro de:\n"
+                    + new File(dir, "mods").getAbsolutePath() + "\n\nDepois abra o app de novo.");
+            log("Pasta " + CORE + " ausente ou incompleta; jogo bloqueado");
+            show(false, false, false, false);
+            return;
+        }
+        enableCore();
         if (hasData && hasRom) {
             launchGame();
             return;
@@ -227,6 +236,38 @@ public class S3KLauncherActivity extends Activity {
         sb.append("Importe os arquivos que faltam (ou coloque direto na pasta).");
         status.setText(sb.toString());
         show(false, !hasData, !hasRom, hasData);
+    }
+
+    // ---------- MOD ESSENCIAL ----------
+    boolean hasCore() {
+        File core = new File(dir, "mods/" + CORE);
+        return new File(core, "mod.ini").length() > 0
+                && new File(core, "Data/Animations/Sonic.ani").length() > 0
+                && new File(core, "Data/Sprites/Players/SonicS3_1.gif").length() > 0
+                && new File(core, "Data/Sprites/Players/SonicS3_2.gif").length() > 0;
+    }
+
+    // Deixa o S3KCore sempre ativado em mods/modconfig.ini, sem mexer nos outros mods
+    void enableCore() {
+        try {
+            File f = new File(dir, "mods/modconfig.ini");
+            StringBuilder out = new StringBuilder("[mods]\n" + CORE + "=true\n");
+            if (f.exists()) {
+                BufferedReader r = new BufferedReader(new InputStreamReader(new java.io.FileInputStream(f), "UTF-8"));
+                String l;
+                while ((l = r.readLine()) != null) {
+                    String t = l.trim();
+                    if (t.length() == 0 || t.equalsIgnoreCase("[mods]") || t.startsWith(CORE + "=")) continue;
+                    out.append(l).append("\n");
+                }
+                r.close();
+            }
+            FileOutputStream o = new FileOutputStream(f, false);
+            o.write(out.toString().getBytes("UTF-8"));
+            o.close();
+        } catch (Throwable e) {
+            log("Falha ao ativar o " + CORE + ": " + e);
+        }
     }
 
     // ---------- IMPORTAR ----------
