@@ -212,3 +212,23 @@ for n in sorted(names):
 for pth, idx in modctx:
     dump(pth, max(0, idx - 6), 70, "mod.ini")
 rep("diagnostico v0.7 concluido:", len(names), "nomes")
+
+# ---------- 9) Dev Menu: nome do jogo e versao do app ----------
+dbg = os.path.join(ENGINE, "RSDKv4", "Debug.cpp")
+t = open(dbg, encoding="utf-8", errors="ignore").read()
+rx_v = re.compile(r'StrCopy\(version, Engine\.gameWindowText\);\s*StrAdd\(version, " Version"\);')
+t, n1 = rx_v.subn('StrCopy(version, "Sonic 3 & Knuckles");', t)
+t, n2 = re.subn(r'AddTextMenuEntry\(&gameMenu\[0\], Engine\.gameVersion\);', 'AddTextMenuEntry(&gameMenu[0], "v0.14");', t)
+if n1 and n2:
+    open(dbg, "w", encoding="utf-8").write(t)
+    rep("Dev Menu atualizado:", n1, n2)
+else:
+    rep("AVISO: texto do Dev Menu nao encontrado", n1, n2)
+
+# ---------- 10) Espelho do Maven Central (evita erro 429 no build) ----------
+idir = os.path.expanduser("~/.gradle/init.d")
+os.makedirs(idir, exist_ok=True)
+MIRROR = "maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }"
+with open(os.path.join(idir, "espelho.gradle"), "w") as f:
+    f.write("allprojects {\n  buildscript { repositories { google(); %s } }\n  repositories { google(); %s }\n}\n" % (MIRROR, MIRROR))
+rep("espelho do Maven configurado")
