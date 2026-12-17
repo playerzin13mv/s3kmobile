@@ -218,7 +218,7 @@ dbg = os.path.join(ENGINE, "RSDKv4", "Debug.cpp")
 t = open(dbg, encoding="utf-8", errors="ignore").read()
 rx_v = re.compile(r'StrCopy\(version, Engine\.gameWindowText\);\s*StrAdd\(version, " Version"\);')
 t, n1 = rx_v.subn('StrCopy(version, "Sonic 3 & Knuckles");', t)
-t, n2 = re.subn(r'AddTextMenuEntry\(&gameMenu\[0\], Engine\.gameVersion\);', 'AddTextMenuEntry(&gameMenu[0], "v0.14");', t)
+t, n2 = re.subn(r'AddTextMenuEntry\(&gameMenu\[0\], Engine\.gameVersion\);', 'AddTextMenuEntry(&gameMenu[0], "v0.15");', t)
 if n1 and n2:
     open(dbg, "w", encoding="utf-8").write(t)
     rep("Dev Menu atualizado:", n1, n2)
@@ -232,3 +232,24 @@ MIRROR = "maven { url 'https://maven-central.storage-download.googleapis.com/mav
 with open(os.path.join(idir, "espelho.gradle"), "w") as f:
     f.write("allprojects {\n  buildscript { repositories { google(); %s } }\n  repositories { google(); %s }\n}\n" % (MIRROR, MIRROR))
 rep("espelho do Maven configurado")
+
+# ---------- 11) Blue Spheres: so o Special Stage usa script em texto (as fases ficam no codigo original) ----------
+scn = os.path.join(ENGINE, "RSDKv4", "Scene.cpp")
+t = open(scn, encoding="utf-8", errors="ignore").read()
+marca = "StrAdd(scriptPath, stageList[activeStageList][stageListPosition].folder);"
+velho = "if (bytecodeExists && !forceUseScripts) {"
+novo = """bool s3kText = false;
+#if RETRO_USE_MOD_LOADER
+            if (activeStageList == STAGELIST_SPECIAL) {
+                for (int m = 0; m < (int)modList.size(); ++m)
+                    if (modList[m].active && modList[m].fileMap.count("data/scripts/special/specialsetup.txt"))
+                        s3kText = true;
+            }
+#endif
+            if (bytecodeExists && !forceUseScripts && !s3kText) {"""
+ini = t.find(marca)
+pos = t.find(velho, ini)
+if ini < 0 or pos < 0 or pos - ini > 700:
+    rep("ERRO: nao achei o carregamento dos scripts da fase em Scene.cpp"); sys.exit(1)
+open(scn, "w", encoding="utf-8").write(t[:pos] + novo + t[pos + len(velho):])
+rep("Blue Spheres: Special Stage em texto ativado")
